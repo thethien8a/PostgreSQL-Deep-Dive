@@ -1,0 +1,23 @@
+name: pg-recovery-lab
+services:
+  primary:
+    image: postgres:17
+    environment: {POSTGRES_USER: lab_admin, POSTGRES_PASSWORD: lab_only_password, POSTGRES_DB: recovery_lab}
+    command: ["postgres", "-c", "archive_mode=on", "-c", "archive_command=test ! -f /archive/%f && cp %p /archive/%f", "-c", "wal_level=replica"]
+    volumes: ["primary:/var/lib/postgresql/data", "archive:/archive", "backup:/backup", "restored:/restore"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab_admin -d recovery_lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  restored:
+    image: postgres:17
+    profiles: [restore]
+    environment: {PGDATA: /var/lib/postgresql/data}
+    command: ["postgres", "-c", "archive_mode=off", "-c", "restore_command=cp /archive/%f %p", "-c", "recovery_target_name=before_drop", "-c", "recovery_target_action=promote"]
+    volumes: ["restored:/var/lib/postgresql/data", "archive:/archive:ro"]
+volumes:
+  primary:
+  archive:
+  backup:
+  restored:

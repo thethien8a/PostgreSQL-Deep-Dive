@@ -1,0 +1,22 @@
+name: pg-engineering-lab
+services:
+  pg:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: lab_admin
+      POSTGRES_PASSWORD: lab_only_password
+      POSTGRES_DB: ecommerce
+    ports:
+      - "127.0.0.1:${PG_LAB_PORT:-55432}:5432"
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=10", "-c", "max_wal_senders=10", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "track_io_timing=on", "-c", "max_slot_wal_keep_size=512MB", "-c", "max_connections=50"]
+    shm_size: 256mb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./datasets:/datasets:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab_admin -d ecommerce"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:

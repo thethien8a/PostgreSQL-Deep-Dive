@@ -1,0 +1,24 @@
+{
+  "name": "course-postgres",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "database.hostname": "pg",
+    "database.port": "5432",
+    "database.user": "lab_admin",
+    "database.password": "lab_only_password",
+    "database.dbname": "ecommerce",
+    "topic.prefix": "course",
+    "plugin.name": "pgoutput",
+    "slot.name": "course_cdc",
+    "publication.name": "course_pub",
+    "publication.autocreate.mode": "disabled",
+    "table.include.list": "shop.orders",
+    "snapshot.mode": "initial",
+    "tombstones.on.delete": "true",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false"
+  }
+}

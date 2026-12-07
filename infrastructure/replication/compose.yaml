@@ -1,0 +1,33 @@
+name: pg-repl-lab
+services:
+  primary:
+    image: postgres:17
+    environment: {POSTGRES_USER: lab_admin, POSTGRES_PASSWORD: lab_only_password, POSTGRES_DB: repl_lab}
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10", "-c", "max_slot_wal_keep_size=256MB"]
+    volumes: ["primary:/var/lib/postgresql/data", "./init-repl.sh:/docker-entrypoint-initdb.d/01-repl.sh:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab_admin -d repl_lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  standby:
+    image: postgres:17
+    environment: {POSTGRES_PASSWORD: lab_only_password}
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+          chown postgres:postgres "$$PGDATA"; chmod 700 "$$PGDATA"
+          gosu postgres env PGPASSWORD=replica_lab_only pg_basebackup -h primary -U repl_user -D "$$PGDATA" -Fp -Xs -R -P
+          printf "primary_conninfo = 'host=primary port=5432 user=repl_user password=replica_lab_only application_name=standby'\n" >> "$$PGDATA/postgresql.auto.conf"
+        fi
+        exec gosu postgres postgres
+    volumes: ["standby:/var/lib/postgresql/data"]
+    depends_on:
+      primary: {condition: service_healthy}
+  subscriber:
+    image: postgres:17
+    profiles: [logical]
+    environment: {POSTGRES_USER: lab_admin, POSTGRES_PASSWORD: lab_only_password, POSTGRES_DB: repl_lab}
+    volumes: ["subscriber:/var/lib/postgresql/data"]
+volumes: {primary: {}, standby: {}, subscriber: {}}

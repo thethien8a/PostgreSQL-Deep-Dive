@@ -1,0 +1,35 @@
+# Lab-only adaptation of Debezium tutorial; core compose must be running.
+name: pg-cdc-lab
+services:
+  kafka:
+    image: quay.io/debezium/kafka:3.4
+    environment:
+      CLUSTER_ID: oh-sxaDRTcyAr6pFRbXyzA
+      NODE_ID: 1
+      NODE_ROLE: combined
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://kafka:9092,CONTROLLER://kafka:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    networks: [cdc]
+  connect:
+    image: quay.io/debezium/connect:3.4
+    depends_on: [kafka]
+    ports: ["127.0.0.1:8083:8083"]
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: 1
+      CONFIG_STORAGE_TOPIC: course_connect_configs
+      OFFSET_STORAGE_TOPIC: course_connect_offsets
+      STATUS_STORAGE_TOPIC: course_connect_statuses
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+    networks: [cdc, core]
+networks:
+  cdc: {}
+  core:
+    external: true
+    name: pg-engineering-lab_default

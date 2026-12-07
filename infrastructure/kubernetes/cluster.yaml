@@ -1,0 +1,18 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: ecommerce-pg
+  namespace: pg-lab
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:17-minimal-trixie
+  storage:
+    size: 2Gi
+  bootstrap:
+    initdb:
+      database: ecommerce
+      owner: app
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
