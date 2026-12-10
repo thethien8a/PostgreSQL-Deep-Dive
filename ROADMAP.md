@@ -2,8 +2,8 @@
 Mỗi buổi 120 phút. Buổi 5 mỗi tuần là tổng hợp. Chỉ tăng dữ liệu khi máy đủ tài nguyên.
 
 ## Tuần 1
-- [ ] 01. [Setup & persistence](lessons/01-setup/README.md)
-- [ ] 02. [Cluster, database, schema](lessons/02-architecture/README.md)
+- [x] 01. [Setup & persistence](lessons/01-setup/README.md)
+- [x] 02. [Cluster, database, schema](lessons/02-architecture/README.md)
 - [ ] 03. [Process & connections](lessons/03-process/README.md)
 - [ ] 04. [Memory architecture](lessons/04-memory/README.md)
 - [ ] 05. [Assessment 1: foundation](lessons/05-week-01/README.md)
